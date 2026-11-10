@@ -139,7 +139,7 @@ Route::can('tasks_view')->group(function () {
 # VOTING
 #
 
-Route::can('voting_view')->group(function () {
+Route::can('voting_code')->group(function () {
     Route::get('/vote/code', [VotingController::class, 'codeViewer'])->name('voting.code-viewer');
 });
 
