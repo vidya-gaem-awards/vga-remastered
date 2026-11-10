@@ -145,20 +145,22 @@
                 <p id="result-msg" style="margin-top: 10px; margin-bottom: 10px; font-size: large;"></p>
 
                 <div id="add-form">
-                    <label for="starting-permission">
-                        Select starting permissions:
-                    </label>
-                    <select class="form-select" id="starting-permission" style="margin-bottom: 3px; max-width: 100%;">
-                        <option style="font-style: italic;" value="">No permissions</option>
-                        @foreach($permissions as $permission)
-                        <option value="{{ $permission->id }}" @selected($permission->id === 'LEVEL_1')>
-                            {{ $permission->id }} &ndash; {{ $permission->description }}
-                            @if(!str_starts_with($permission->id, 'LEVEL'))
-                            ({{ $permission->parents->pluck('id')->join(', ') }})
-                            @endif
-                        </option>
-                        @endforeach
-                    </select>
+                    @can('profile_edit_groups')
+                        <label for="starting-permission">
+                            Select starting permissions:
+                        </label>
+                        <select class="form-select" id="starting-permission" style="margin-bottom: 3px; max-width: 100%;">
+                            <option style="font-style: italic;" value="">No permissions</option>
+                            @foreach($permissions as $permission)
+                            <option value="{{ $permission->id }}" @selected($permission->id === 'LEVEL_1')>
+                                {{ $permission->id }} &ndash; {{ $permission->description }}
+                                @if(!str_starts_with($permission->id, 'LEVEL'))
+                                ({{ $permission->parents->pluck('id')->join(', ') }})
+                                @endif
+                            </option>
+                            @endforeach
+                        </select>
+                    @endcan
 
                     <button class='btn btn-success btn-large' id='btn-add'>Add to team</button>
                 </div>

@@ -89,8 +89,14 @@ class PeopleController extends Controller
             // Make the user special and give them the starting permission
             $user->team_member = true;
 
-            if ($request->input('permission')) {
-                $permission = Permission::find($request->input('permission'));
+            if (Gate::allows('profile_edit_groups')) {
+                $permissionString = $request->input('permission');
+            } else {
+                $permissionString = 'LEVEL_1';
+            }
+
+            if ($permissionString) {
+                $permission = Permission::find($permissionString);
                 if (!$permission) {
                     return response()->json(['error' => 'Invalid permission specified.']);
                 }
@@ -99,7 +105,7 @@ class PeopleController extends Controller
             $user->save();
 
             $this->auditService->add(
-                Action::makeWith('user-added', $user->id, $request->input('permission'))
+                Action::makeWith('user-added', $user->id, $permissionString)
             );
 
             return response()->json(['success' => true]);
