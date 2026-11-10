@@ -36,7 +36,7 @@ class SetUpSessionIds
             $randomId = $randomIdCookie;
         } elseif (!$randomIdSession) {
             // HMAC no longer necessary, because Laravel encrypts cookies automatically.
-            $randomId = substr(hash('sha256', random_bytes(64)), 0, 8);
+            $randomId = substr(hash('sha256', random_bytes(64)), 0, 12);
             $request->session()->put('access', $randomId);
         } else {
             $randomId = $randomIdSession;
