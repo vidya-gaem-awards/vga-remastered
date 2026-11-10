@@ -44,14 +44,14 @@ Run these commands from the `docker/server` directory in the project.
    
 ### Database setup
 
-Create a new root-ish user for the database.
+Create a new root-ish user for the database. Make sure to replace the password.
 
 ```
 docker compose exec database bash
 maridb
 
 CREATE USER 'user'@'%';
-GRANT ALL PRIVILEGES ON *.* TO 'user'@'%' IDENTIFIED BY 'YLmeGGPOo5eRPCXSIVyvgEje';
+GRANT ALL PRIVILEGES ON *.* TO 'user'@'%' IDENTIFIED BY 'REPLACE_THIS_PASSWORD';
 exit
 
 mariadb-secure-installation
