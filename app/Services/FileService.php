@@ -33,7 +33,7 @@ class FileService
 
     public function validateUploadedFile(?UploadedFile $file, ?bool $allowMimeBypass = false): void
     {
-        $checkMime = !$allowMimeBypass || !Gate::denies('bypass_mime_checks');
+        $checkMime = !$allowMimeBypass || Gate::denies('bypass_mime_checks');
 
         if ($file === null) {
             throw new Exception('No file was uploaded');
