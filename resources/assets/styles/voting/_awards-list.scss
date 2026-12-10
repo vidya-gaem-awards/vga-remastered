@@ -1,75 +1,26 @@
 @use 'mixins' as *;
 
-/* List of all awards (also used for navigation) */
+/* List of all awards (also used for navigation); a .panel */
 .awards-list {
-  padding: var(--section-padding, 1rem 2rem);
-  background: var(--voting-surface);
-  color: var(--voting-text);
   font-family: var(--font-display);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1em;
-
-}
-
-.awards-list__title {
-  @include reset-text;
-  position: relative;
-  margin-bottom: 10px;
-  text-align: center;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--voting-text);
-
-  @media screen and (max-width: 500px) {
-    font-size: 32px;
-  }
-}
-
-.awards-list__remaining {
-  position: absolute;
-  top: 1em;
-  right: 1em;
-  padding: 0.5em;
-  border-radius: 2em;
-  background: var(--voting-surface-muted);
-  font-size: 1em;
-  font-weight: 600;
-  text-transform: uppercase;
-
-  @include mobile {
-    position: static;
-    display: block;
-    margin: 8px auto 0;
-  }
 }
 
 .awards-list__items {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  column-gap: 1rem;
-  row-gap: 1rem;
+  gap: 0.5rem 1rem; /* rows closer together than the two columns */
+  margin: 0;
+  padding: 0;
   list-style: none;
-
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.3;
-
-  // overwrite default ul padding
-  padding-left: 0;
-
-  @media screen and (max-width: 500px) {
-    font-size: 18px;
-  }
+  font-size: 1rem; /* body size, as in 2020–2022; 2023–2024 used 22px only for their display fonts */
+  line-height: 1.2;
 }
 
 .awards-list__item {
   flex: 0 0 calc(50% - 0.5rem);
   overflow-wrap: anywhere;
 
-  @media screen and (max-width: 700px) {
+  @include mobile {
     flex-basis: 100%;
   }
 }
@@ -80,38 +31,19 @@
 
   &:hover {
     text-decoration: underline;
-    text-decoration-color: currentColor;
   }
 }
 
 .awards-list__name {
   font-weight: bold;
-  color: var(--voting-text);
 
+  /* The award being viewed */
   :where(.awards-list__link[aria-current="page"]) & {
-    color: var(--voting-accent-dark);
-  }
-}
-
-.awards-list__subtitle {
-  color: var(--awards-subtitle-color);
-}
-
-.awards-list__home {
-  margin: 20px 0 0;
-}
-
-.awards-list__home-link {
-  font-family: var(--font-display);
-  color: var(--voting-text);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--voting-text);
     text-decoration: underline;
   }
 }
 
-.awards-list__hibiscus {
-  display: none;
+.awards-list__subtitle {
+  font-size: 0.8125rem; /* about 0.8em of the body size, as in 2020 */
+  color: var(--awards-subtitle-color);
 }

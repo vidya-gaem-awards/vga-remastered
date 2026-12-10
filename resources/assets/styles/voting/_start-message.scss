@@ -1,10 +1,8 @@
-@use 'mixins' as *;
-
 /* Shown at /vote when no award is selected */
 .start-message {
   max-width: 1050px;
   margin: 0 auto 25px;
-  padding: var(--section-padding, 1rem 2rem);
+  padding: var(--section-padding, 1rem);
   color: var(--voting-text);
   font-family: var(--font-display);
   font-size: 20px;
@@ -28,30 +26,14 @@
   background-repeat: no-repeat;
 }
 
-.start-message__headline,
-.start-message__tagline,
-.start-message__fineprint {
+.start-message__headline {
   margin: auto;
   width: fit-content;
   text-align: center;
-}
-
-.start-message__headline {
   font-size: 32px;
   font-weight: 700;
   line-height: 1.1;
   padding-bottom: 15px;
-}
-
-.start-message__tagline {
-  font-size: 22px;
-  line-height: 1.3;
-}
-
-.start-message__fineprint {
-  font-size: 18px;
-  padding-top: 20px;
-  color: var(--voting-text-muted);
 }
 
 .start-message__nowrap {
@@ -59,7 +41,6 @@
 }
 
 .start-message__heading {
-  @include reset-text;
   text-align: center;
   font-size: 30px;
   font-weight: bold;
@@ -68,7 +49,6 @@
 }
 
 .start-message__subheading {
-  @include reset-text;
   font-size: 21px;
   font-weight: bold;
   line-height: 1.2;
@@ -81,37 +61,6 @@
 
   &--instructions {
     padding-top: 30px;
-  }
-}
-
-.start-message__vote-styles {
-  display: flex;
-  gap: 30px;
-  padding: 10px 0;
-  line-height: 1;
-}
-
-.vote-style {
-  font-size: 1.2em;
-
-  &--virgin {
-    margin-top: 5px;
-    margin-bottom: 15px;
-  }
-
-  @media screen and (max-width: 720px) {
-    font-size: 0.9em;
-  }
-}
-
-.vote-style__image {
-  float: left;
-  width: auto;
-  height: 80px;
-  margin-right: 5px;
-  @media screen and (max-width: 720px) {
-    margin-right: 100%;
-    margin-left: 10px;
   }
 }
 
@@ -134,19 +83,5 @@
     width: 100%;
     max-width: 260px;
     margin: 0 auto 20px;
-  }
-
-  .start-message__vote-styles {
-    flex-direction: column;
-    gap: 20px;
-    line-height: 1.4;
-  }
-
-  .vote-style {
-    margin: 0;
-  }
-
-  .vote-style__image {
-    margin: 0 12px 8px 0;
   }
 }

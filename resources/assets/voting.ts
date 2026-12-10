@@ -1,16 +1,9 @@
 import './bootstrap.js';
 import './styles/voting.scss';
 
-// Importing individual widgets doesn't seem to work with Vite, so we have to include all of jQuery UI.
-import 'jquery-ui/dist/jquery-ui';
-// import 'jquery-ui/ui/widgets/draggable';
-// import 'jquery-ui/ui/widgets/droppable';
-
+// The voting page has its own layout (base/voting.blade.php): no Bootstrap or jQuery UI, just jQuery.
 import $ from 'jquery';
 const jQuery = $;
-
-require('bootstrap');
-import Sortable from "sortablejs";
 
 import {EditorView, basicSetup, minimalSetup} from "codemirror";
 import {css} from "@codemirror/lang-css"
@@ -74,8 +67,6 @@ interface Item {
 }
 
 let previousLockExists = lastVotes.length > 1;
-let dragCounter: any;
-let toddDialog: any;
 let showRewardsOnSubmit: boolean = false;
 let music: HTMLAudioElement;
 let canPlayAudio: boolean;
@@ -102,7 +93,7 @@ onDumbShit(function () {
     var audio = new Audio('/ogg/box-earned.ogg');
     audio.play();
 
-    $('[data-js="cheat-code"]').prop('hidden', false);
+    $('[data-js="cheat-code-section"]').prop('hidden', false);
 });
 
 function getRandomInt(min, max) {
@@ -122,7 +113,7 @@ function resetCSS() {
         $html.removeAttr('data-css');
     }
     $('[data-js="item-action"][data-type="css"]').attr('aria-pressed', 'false');
-    $('[data-js="lootbox-css-status"]').addClass('bg-secondary').removeClass('bg-success');
+    $('[data-js="lootbox-css-status"]').removeAttr('data-active');
     $('[data-js="lootbox-css-toggle"]').prop('checked', false);
     $('[data-js="lootbox-css-status-label"]').text('Inactive');
 
@@ -244,29 +235,6 @@ jQuery(function () {
         }
     });
 
-    // used with character name from 2023 show
-    /*
-    updateCharacterNameDisplay();
-
-    $('#character-name-input')
-      .on('keyup', handleCharacterNameChange)
-      .on('change', handleCharacterNameChange);
-
-    $('#character-form').on('submit', (event: JQuery.Event) => {
-      event.preventDefault();
-      let name = $('#character-name-input').val();
-      if (name.length === 0) {
-        name = 'Anonymous';
-      }
-
-      localStorageSet('characterName', name);
-      updateCharacterNameDisplay();
-      $('#character').modal('hide');
-
-      $.post('/rpg/name', { name });
-    });
-    */
-
     canPlayAudio = new Audio().canPlayType('audio/ogg') !== '';
 
     migrateInventory();
@@ -286,7 +254,7 @@ jQuery(function () {
 
     function updateInventory() {
         localStorageSet('inventory', JSON.stringify(inventory));
-        $('[data-js="gold-count"] [data-js="item-name"]').text(inventory['shekels'] + ' gold');
+        $('[data-js="shekel-count"] [data-js="item-name"]').text(inventory['shekels'] + ' shekels');
 
         $('[data-js="buy-lootbox"]').prop('disabled', !(lootboxTest || inventory['shekels'] >= lootboxCost));
 
@@ -337,7 +305,7 @@ jQuery(function () {
 
     updateInventory();
 
-    $('[data-js="gold-count"]').prop('hidden', false);
+    $('[data-js="shekel-count"]').prop('hidden', false);
 
     if (!lootboxTest && localStorage.getItem('activeCSS')) {
         activateCss(localStorage.getItem('activeCSS'));
@@ -428,7 +396,7 @@ jQuery(function () {
             if (alreadyActive) {
                 resetMusic();
             } else if (!canPlayAudio) {
-                $('[data-js="no-music-modal"]').modal('show');
+                alert("Your browser doesn't support OGG audio, so reward music can't be played.");
             } else {
                 activateMusic(id);
                 localStorageSet('activeMusic', id);
@@ -437,11 +405,6 @@ jQuery(function () {
         }
     });
 
-    $('[data-js="no-music-modal"]').on('show.bs.modal', function () {
-        $('body').attr('data-modal', 'no-music');
-    }).on('hide.bs.modal', function () {
-        $('body').removeAttr('data-modal');
-    });
 
     $('[data-js="mute-music"]').on('click', function () {
         resetMusic();
@@ -543,7 +506,7 @@ jQuery(function () {
         $(`[data-js="item-action"][data-type="css"][data-id="${slug}"]`).attr('aria-pressed', 'true');
 
         if (slug === lootboxTestSlug) {
-            $('[data-js="lootbox-css-status"]').addClass('bg-success').removeClass('bg-secondary');
+            $('[data-js="lootbox-css-status"]').attr('data-active', '');
             $('[data-js="lootbox-css-toggle"]').prop('checked', true);
             $('[data-js="lootbox-css-status-label"]').text('Active');
         }
@@ -581,14 +544,19 @@ jQuery(function () {
         alert('Your drops have been restored.');
     });
 
-    var lootboxSound = new Audio("/ogg/box-opened.ogg");
+    // Played as each reward appears. Each play uses its own copy, so a sound still playing isn't cut off by the next.
+    var lootboxSound = new Audio("/ogg/gunpickup.ogg");
+    lootboxSound.volume = 0.25;
 
     var showNewLoot = function showNewLoot(i) {
-        var lootbox = $('[data-js="loot-slot"]').eq(i);
-        lootbox.attr('data-animation', 'in');
-        lootbox.find('[data-js="loot-sprite"]').prop('hidden', true);
+        const sound = lootboxSound.cloneNode() as HTMLAudioElement;
+        sound.volume = lootboxSound.volume;
+        sound.play();
 
-        const $item = lootbox.find('[data-js="loot-item"]');
+        const $slot = $('[data-js="loot-slot"]').eq(i);
+        $slot.find('[data-js="loot-sprite"]').prop('hidden', true);
+
+        const $item = $slot.find('[data-js="loot-item"]');
         $item.prop('hidden', false);
 
         var title = $item.find('[data-js="item-name"]');
@@ -611,8 +579,8 @@ jQuery(function () {
         } else if (reward.type === 'shekels') {
             var shekelCount = reward.amount;
             inventory['shekels'] += shekelCount;
-            image.attr('src', '/2023images/gold-bars.png');
-            title.text(shekelCount + " gold");
+            image.attr('src', '/img/dosh.png');
+            title.text(shekelCount + " shekels");
         }
 
         updateInventory();
@@ -633,29 +601,31 @@ jQuery(function () {
             lootboxRevealAudio.pause();
             lootboxRevealAudio = null;
         }
-        lootboxSound.volume = 0.25;
-        lootboxSound.play();
 
-        $('[data-js="loot-slot"]').attr('data-animation', 'out');
-
+        // The first reward appears straight away, then one every 0.4s. The collect buttons come with the last.
         $(this).prop('hidden', true);
 
+        const revealGap = 400;
+        showNewLoot(0);
+        setTimeout(showNewLoot, revealGap, 1);
         setTimeout(function () {
-            $('[data-js="loot-slot"]').find('img').removeAttr('src');
-        }, 1100);
-
-        for (var i = 0; i < 3; i++) {
-            setTimeout(showNewLoot, 2000 + i * 300, i);
-        }
-
-        setTimeout(function () {
+            showNewLoot(2);
             $('[data-js="loot-collect"]').prop('hidden', false);
-        }, 3600);
+        }, revealGap * 2);
+    });
+
+    const lootModal = document.querySelector<HTMLDialogElement>('[data-js="loot-modal"]');
+
+    // Esc closes the dialog only once the lootbox has been opened, so it can't be lost unopened.
+    lootModal?.addEventListener('cancel', function (event) {
+        if (!$('[data-js="unbox"]').prop('hidden')) {
+            event.preventDefault();
+        }
     });
 
     $('[data-js="never-show-again"]').on('click', function () {
         localStorageSet('ignoreRewards', 'true');
-        $('[data-js="loot-modal"]').modal('hide');
+        lootModal.close();
         $('[data-js="restore-drops"]').prop('disabled', false);
     });
 
@@ -663,55 +633,29 @@ jQuery(function () {
 
     let lootboxRevealAudio: HTMLAudioElement;
 
-    function openLootboxRewards(force) {
+    // `test` asks the server not to save the rewards (used by the lootbox editor and the local test panel).
+    function openLootboxRewards(force, test = false) {
         if (!force && !showRewardsOnSubmit) {
             return;
         }
 
         $('[data-js="unbox"]').prop('hidden', false);
         $('[data-js="loot-collect"]').prop('hidden', true);
-        $('[data-js="loot-slot"]').removeAttr('data-animation');
         $('[data-js="loot-item"]').prop('hidden', true);
-        $('[data-js="loot-sprite"]').prop('hidden', false);
 
-        var lootboxes = [
-          ['mario.webp', 0, 2],
-          ['dopefish.webp', 15, 2],
-          ['ecco.gif', 10, 2],
-          ['cavestory.webp', 20, 2],
-          ['darkstalkers.webp', -20, 1],
-          ['disgaea.webp', 20, 1],
-          ['yugi.webp', 0, 1],
-          ['taiko.webp', -38, 0.5],
-          ['megaman.webp', 15, 1],
-          ['pokemon.webp', 10, 1],
-          ['darius.webp', -38, 1],
-          ['superblackbass.webp', 28, 2],
-          ['kirby.webp', 0, 2],
-          ['ffl2.webp', 0, 2],
-          ['coalecanth.webp', 0, 1],
-          ['zelda.webp', -28, 0.5],
-        ];
+        // Each slot shows a random chest (the 2020-2022 lootboxes) until it is opened.
+        const chests = ['vga', 'pubg', 'ow', 'tf2', 'csgo', 'apex', 'fifa'];
 
         $('[data-js="loot-sprite"]').each(function () {
-            let lootbox = lootboxes[getRandomInt(0, lootboxes.length)];
-            $(this).attr('src', '/2025images/lootbox_sprites/' + lootbox[0]);
-            $(this).css('translate', lootbox[1]);
-            $(this).css('scale', lootbox[2]);
+            const chest = chests[getRandomInt(0, chests.length)];
+            $(this).attr('src', '/img/lootbox-' + chest + '.png')
+                .prop('hidden', false);
         });
 
-        var prompts = [
-            `"Whoa, a big one!"`,
-            `Something's on the line`,
-            `A bite!`,
-            `"Nothing like a good day on the water" *siiiip*`,
-            `"They fear me."`
-          ];
-        $('[data-js="loot-flavor"]').text(prompts[getRandomInt(0, prompts.length)]);
+        lootModal?.showModal();
 
-        $('[data-js="loot-modal"]').modal('show');
-
-        lootboxRevealAudio = new Audio('/ogg/box-earned.ogg');
+        // Played when the lootbox modal appears
+        lootboxRevealAudio = new Audio('/ogg/bustcrate.ogg');
         lootboxRevealAudio.volume = 0.10;
         lootboxRevealAudio.play();
 
@@ -719,7 +663,7 @@ jQuery(function () {
 
         $('[data-js="unbox"]').prop('disabled', true);
 
-        const url = lootboxTest ? '/inventory/purchase-lootbox?test=1' : '/inventory/purchase-lootbox';
+        const url = (lootboxTest || test) ? '/inventory/purchase-lootbox?test=1' : '/inventory/purchase-lootbox';
 
         $.post(url).then(data => {
             pendingItems = data.rewards;
@@ -743,41 +687,14 @@ jQuery(function () {
 
     var topArea = $('[data-js="pool"]');
     var bottomArea = $('[data-js="ballot"]');
-    var bottomAreaContainer = $('[data-js="ballot-inner"]');
+    var bottomAreaContainer = $('[data-js="ballot-section"]');
 
     function nomineeCard(id): JQuery<HTMLElement> {
         return $('[data-js="nominee"]').filter(`[data-nominee="${id}"]`);
     }
 
-    var sortableOptions = {
-        group: {
-            name: 'omega',
-            pull: false
-        },
-        draggable: '[data-js="nominee"]',
-        handle: '[data-js="drag-handle"]',
-        animation: 0,
-        dataIdAttr: 'data-order',
-        onStart: function (event) {
-            bottomArea.attr('data-dragging', '');
-            $(event.item).attr('data-dragging', '');
-        },
-        onEnd: function (event) {
-            bottomArea.removeAttr('data-dragging');
-            $(event.item).removeAttr('data-dragging');
-            updateNumbers();
-            unlockVotes();
-        },
-        scroll: true,
-        scrollSensitivity: 100,
-        scrollSpeed: 20
-    };
-
+    // Clicking a nominee moves it between the pool and the end of the ballot.
     if (votingEnabled) {
-        if (topArea.length > 0) {
-            new Sortable(bottomArea[0], sortableOptions);
-        }
-
         $('[data-js="nominee"]').on('click', function (event) {
 
             let target = event.originalEvent.target as HTMLElement;
@@ -804,6 +721,7 @@ jQuery(function () {
         bottomAreaContainer.attr('data-locked', '');
         $('[data-js="ballot-title"]').text("Your Votes");
         submitButton.prop('hidden', true).attr('title', 'Saved!');
+        $('[data-js="votes-saved"]').prop('hidden', false);
 
         previousLockExists = true;
         votesChanged = false;
@@ -814,6 +732,7 @@ jQuery(function () {
         bottomAreaContainer.removeAttr('data-locked');
         $('[data-js="ballot-title"]').text("Your Votes (unsaved)");
         submitButton.prop('hidden', false).attr('title', 'Submit Votes');
+        $('[data-js="votes-saved"]').prop('hidden', true);
         votesChanged = true;
     }
 
@@ -857,7 +776,6 @@ jQuery(function () {
     }
 
     // Resets the top nominee pane to its original configuration.
-    // Only used in the "drag and drop" layout.
     function resetTopArea() {
         var nominees = topArea.find('[data-js="nominee"]').detach();
 
@@ -875,6 +793,7 @@ jQuery(function () {
         moveNomineesBack(true);
         unlockVotes();
 
+        // Briefly fade the cards out and back in, so the reset is noticeable
         const voteAreas = topArea.add(bottomArea);
         voteAreas.attr('data-flash', '');
         setTimeout(function () {
@@ -924,16 +843,27 @@ jQuery(function () {
         lootboxEditor.css('opacity', $(this).val());
       });
 
-      $('[data-js="lootbox-editor-details"]').on('show.bs.collapse', function () {
-        $('[data-js="lootbox-editor-details-toggle"]').find('i').removeClass('fa-chevrons-down').addClass('fa-chevrons-up');
-      });
+      // Drag the editor around by its header.
+      const editorHandle = lootboxEditor.find('[data-js="lootbox-editor-handle"]')[0];
+      editorHandle?.addEventListener('pointerdown', function (event: PointerEvent) {
+        const editor = lootboxEditor[0];
+        const offsetX = event.clientX - editor.offsetLeft;
+        const offsetY = event.clientY - editor.offsetTop;
 
-      $('[data-js="lootbox-editor-details"]').on('hide.bs.collapse', function () {
-        $('[data-js="lootbox-editor-details-toggle"]').find('i').removeClass('fa-chevrons-up').addClass('fa-chevrons-down');
-      });
+        const move = (moveEvent: PointerEvent) => {
+          editor.style.left = `${moveEvent.clientX - offsetX}px`;
+          editor.style.top = `${moveEvent.clientY - offsetY}px`;
+        };
+        const stop = () => {
+          editorHandle.removeEventListener('pointermove', move);
+          editorHandle.removeEventListener('pointerup', stop);
+          editorHandle.removeEventListener('pointercancel', stop);
+        };
 
-      lootboxEditor.draggable({
-          handle: '[data-js="lootbox-editor-handle"]',
+        editorHandle.setPointerCapture(event.pointerId);
+        editorHandle.addEventListener('pointermove', move);
+        editorHandle.addEventListener('pointerup', stop);
+        editorHandle.addEventListener('pointercancel', stop);
       });
 
       $('[data-js="lootbox-css-toggle"]').on('change', function () {
@@ -1037,20 +967,6 @@ jQuery(function () {
       }, false);
     }
 
-    // apply random text for the award title decoration
-    var titleDeco = [
-        "You're lucky to miss the",
-        'Drink up before the',
-        'I was beaten behind the',
-        'Who the fuck asked for the',
-        'Feel the cromulence,',
-        'What a beautiful',
-        '▲&nbsp;&nbsp;<br/>▲▲',
-        'Jump the shark with the',
-        '/v/GA regrettably presents',
-    ];
-    $('[data-js="title-tagline"]').html(titleDeco[getRandomInt(0, titleDeco.length)]);
-
     // prompt user if they leave without saving
     {
         window.addEventListener('beforeunload', (e: BeforeUnloadEvent) => {
@@ -1061,17 +977,32 @@ jQuery(function () {
         });
 
         // The leave modal is only rendered while voting is open.
-        const leaveModal = document.querySelector<HTMLElement>('[data-js="leave-modal"]');
-        const continueEl = leaveModal?.querySelector('[data-js="leave-continue"]') as HTMLAnchorElement;
-        const cancelEl = leaveModal?.querySelector('[data-js="leave-cancel"]') as HTMLElement;
-
-        function hideLeaveDialog() {
-            leaveModal.hidden = true;
-        }
+        // A native <dialog>: Esc closes it and keyboard focus stays inside while it's open.
+        const leaveModal = document.querySelector<HTMLDialogElement>('[data-js="leave-modal"]');
+        const continueEl = leaveModal?.querySelector('[data-js="leave-continue"]') as HTMLButtonElement;
+        const cancelEl = leaveModal?.querySelector('[data-js="leave-cancel"]') as HTMLButtonElement;
 
         if (leaveModal) {
-            cancelEl.onclick = hideLeaveDialog;
-            leaveModal.onclick = hideLeaveDialog;
+            cancelEl.onclick = () => leaveModal.close();
+
+            // Clicking the backdrop closes it too. Backdrop clicks target the dialog itself, outside its box.
+            leaveModal.addEventListener('click', (e: MouseEvent) => {
+                if (e.target !== leaveModal) return;
+                const box = leaveModal.getBoundingClientRect();
+                const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+                if (!inside) leaveModal.close();
+            });
+
+            // The user chose to leave anyway: follow the link they clicked
+            continueEl.onclick = () => {
+                const href = leaveModal.dataset.href;
+                if (href) {
+                    votesChanged = false;
+                    window.location.href = href;
+                } else {
+                    leaveModal.close();
+                }
+            };
         }
 
         // intercept page leaves via anchor tags, show confirmation modal
@@ -1079,19 +1010,52 @@ jQuery(function () {
             if(!leaveModal) return;
             if(!votesChanged) return;
 
-            const target = e.target as Element;
-            if(target == continueEl) { // user has manually requested to leave
-                votesChanged = false;
-                return;
-            }
-
-            // show leave modal
-            const link = target.closest('a');
-            if (link && link.href) {
-                continueEl.href = link.href;
-                leaveModal.hidden = false;
+            // show leave modal for a link, or for the previous/next award buttons
+            const nav = (e.target as Element).closest<HTMLElement>('a[href], [data-js="award-nav"]');
+            const href = nav instanceof HTMLAnchorElement ? nav.href : nav?.dataset.href;
+            if (href) {
+                leaveModal.dataset.href = href;
+                leaveModal.showModal();
                 e.preventDefault();
             }
         });
     }
+
+    // Previous/next award buttons. Registered after the check above, which cancels the click when votes are unsent.
+    document.addEventListener('click', (e: MouseEvent) => {
+        const button = (e.target as Element).closest<HTMLButtonElement>('[data-js="award-nav"]');
+        if (button && !e.defaultPrevented) {
+            window.location.href = button.dataset.href;
+        }
+    });
+
+    // Local test panel (components/voting/test-panel.blade.php): opens elements that are normally hidden.
+    $('[data-js="test-open"]').on('click', function () {
+        switch ($(this).attr('data-test')) {
+            case 'loot':
+                openLootboxRewards(true, true);
+                break;
+            case 'leave': {
+                const leaveModal = document.querySelector<HTMLDialogElement>('[data-js="leave-modal"]');
+                // No link to follow, so Leave just closes it like Cancel
+                delete leaveModal.dataset.href;
+                leaveModal.showModal();
+                break;
+            }
+            case 'cheat':
+                $('[data-js="cheat-code-section"]').prop('hidden', false)[0].scrollIntoView({ block: 'center' });
+                break;
+            case 'buddie': {
+                // Falls back to any reward's image when none is flagged as a buddie.
+                const buddie = Object.values(rewards).find(reward => reward.buddie) ?? Object.values(rewards)[0];
+                if (buddie) {
+                    activateBuddie(buddie.slug);
+                }
+                break;
+            }
+            case 'mute':
+                $('[data-js="mute-music"]').prop('hidden', false)[0].scrollIntoView({ block: 'center' });
+                break;
+        }
+    });
 });

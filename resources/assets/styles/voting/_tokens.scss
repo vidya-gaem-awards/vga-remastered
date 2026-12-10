@@ -1,73 +1,54 @@
 // Design tokens for the voting page.
 //
 // Rewards can reskin the page by overriding these on the root element, e.g.
-//   html.reward-spooky { --font-display: "Creepster", sans-serif; --image-postcard: url(/rewards/spooky.webp); }
-// The palette colours (--theme-red, --theme-yellow, ...) live in public/css/theme.css and can be overridden the same way.
+//   html.reward-spooky { --font-display: "Creepster", sans-serif; --image-logo: url(/rewards/spooky.webp); }
 // Keep voting colour literals here; components use these shared tokens.
+// Defaults are theme-neutral: no year's fonts, palette or images. Where a value has been
+// stable across past years (2017–2025 sites), that value is used.
 
 :root {
   // Fonts
-  --font-display: Arial, Helvetica, sans-serif;
-  --font-display-filled: Arial, Helvetica, sans-serif;
-  --font-script: Arial, Helvetica, sans-serif;
-  --font-hand: Arial, Helvetica, sans-serif;
-  --font-chalk: Arial, Helvetica, sans-serif;
-  --font-pixel: "NES Pixel", monospace;
+  // The body stack is Bootstrap 5's (--bs-font-sans-serif). Code and keys use the browser's monospace.
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  // Themes can give these their own fonts; by default they match the body.
+  --font-display: var(--font-body);
+  --font-script: var(--font-body);
+  --font-hand: var(--font-body);
 
   // Resources
   --image-logo: url("/generic-theme/vga-logo-placeholder.webp");
 
   // Shared palette
-  --voting-background: #FEFFEF;
-  --voting-surface: #fff;
+  --voting-background: #EEF2FF; // Yotsuba B, as used by the rest of the site (core.css)
+  --voting-surface: #D7D9EF; // dark Yotsuba blue, for panels, bars and dialogs
+  --voting-surface-inset: #fff; // boxes inside a blue panel or dialog
   --voting-surface-muted: #f1f3f5;
-  --voting-surface-action: #f8f9fa;
-  --voting-surface-hover: #e9ecef;
   --voting-text: #212529;
   --voting-text-muted: #6c757d;
-  --voting-text-secondary: #333;
-  --voting-border: #dee2e6;
+  --voting-text-inverse: #fff; // text on dark badges
+  --voting-border: #b7c5d9; // Yotsuba B border, for panels, bars, dialogs and the boxes inside them
   --voting-border-input: #ced4da;
-  --voting-border-action: #adb5bd;
-  --voting-accent: #F0961F;
-  --voting-accent-dark: #8a4b08;
+  --voting-accent: #fec544;
   --voting-accent-selected: #ffe08a;
-  --voting-link-visited: #286082;
   --voting-black: #000;
+  --voting-link: #125ba7;
+  --voting-success: #198754;
 
-  // Overlays and shadows
+  // Overlays
   --voting-backdrop: #00000080;
-  --voting-overlay-dark: rgba(0, 0, 0, 0.2);
-  --voting-overlay-light: rgba(255, 255, 255, 0.5);
-  --voting-heading-color: rgba(0, 0, 0, 0.8);
-  --voting-panel-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
-  --voting-dialog-shadow: 0 8px 24px var(--voting-overlay-dark);
-  --voting-item-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
 
   // Component colours (retained as reward override hooks)
-  --poster-inlay-color: rgba(255, 255, 255, 0.9);
   --header-text-color: var(--voting-text);
   --nominee-card-background: #2C2B31;
-  --nominee-info-background: rgba(50, 50, 50, 0.7);
-  --nominee-image-shadow-color: rgb(11, 9, 9);
-  --nominee-link-color: #fec544;
-  --nominee-link-hover-color: var(--voting-accent);
-  --nominee-grip-color: var(--voting-accent);
+  --nominee-text-color: #fff;
+  --nominee-info-background: rgba(50, 50, 50, 0.5);
+  --nominee-flavor-background: rgba(0, 0, 0, 0.6);
+  --nominee-flavor-color: #fff;
+  --nominee-hint-background: rgba(0, 0, 0, 0.8);
+  --nominee-hint-color: #fff;
+  --nominee-link-color: #93a7f5;
+  --nominee-link-hover-color: #fec544;
   --awards-subtitle-color: var(--voting-text-muted);
-  --item-card-color: var(--voting-surface);
-  --item-action-background: var(--voting-surface-action);
-  --item-action-hover-background: var(--voting-surface-hover);
-  --item-action-border: var(--voting-border-action);
+  --item-card-color: var(--voting-surface-inset);
   --item-action-active-background: var(--voting-accent-selected);
-
-  // Classic Mac OS alert
-  --error-border: #dc5341;
-  --error-surface: #ccc;
-  --error-body-surface: #ddd;
-  --error-button-surface: #dedede;
-  --error-button-active-surface: #666;
-  --error-window-shadow: 1px 2px #111, inset 1px 1px 0 0 var(--voting-surface), inset -1px -1px 0 0 #999;
-  --error-button-shadow: inset -1px -1px 0 0 #777, inset -2px -2px 0 0 #aaa, inset 1px 1px 0 0 var(--error-body-surface), inset 2px 2px 0 0 var(--voting-surface);
-  --error-button-hover-bezel: 0 0 0 1px #aaa, 0 0 0 2px var(--error-body-surface), 0 0 0 3px var(--voting-black);
-  --error-button-active-shadow: inset -1px -1px 0 0 #888, inset -2px -2px 0 0 #777, inset 1px 1px 0 0 #444, inset 2px 2px 0 0 #555;
 }

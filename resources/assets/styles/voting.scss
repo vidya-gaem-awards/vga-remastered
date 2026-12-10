@@ -12,22 +12,24 @@
 // - Reward CSS is loaded after this stylesheet, so a scoped selector on any class below always wins.
 // - Prefer overriding the custom properties in voting/_tokens.scss (fonts, panel images, colours) over individual rules.
 // - Stable class names (renaming these is a breaking change for rewards):
-//   page-section, site-header, award-poster, award-header, poster, nominee-grid, nominee-card, ballot, next-award,
-//   start-message, awards-list, bamboo-frame, inventory, item-card, cheat-code,
-//   loot-modal, loot-slot, error-modal, leave-modal, reward-buddie, and buddy-helper--1 to --6 (empty anchors for extra decorations).
-// - Useful state hooks: .nominee-card[data-zone="pool"|"ballot"], .ballot__inner[data-locked],
+//   page-section, panel, dialog, site-header, award-panel, award-header, nominee-grid, nominee-card, ballot,
+//   section-title, start-message, awards-list, inventory, item-card, cheat-code, primary-button, button-row,
+//   loot-modal, loot-slot, leave-modal, reward-buddie, and buddy-helper--1 to --6 (empty anchors for extra decorations).
+// - Useful state hooks: .nominee-card[data-zone="pool"|"ballot"], .ballot[data-locked],
 //   .awards-list__link[data-voted] / [aria-current="page"], .item-card__action[aria-pressed="true"].
 
 @use 'voting/tokens';
+@use 'voting/reset';
+@use 'voting/controls';
 @use 'voting/base';
 @use 'voting/site-header';
-@use 'voting/award-poster';
+@use 'voting/award-panel';
 @use 'voting/nominee-card';
 @use 'voting/ballot';
 @use 'voting/start-message';
 @use 'voting/awards-list';
 @use 'voting/inventory';
 @use 'voting/loot-modal';
-@use 'voting/error-modal';
 @use 'voting/lootbox-editor';
 @use 'voting/leave-modal';
+@use 'voting/test-panel';

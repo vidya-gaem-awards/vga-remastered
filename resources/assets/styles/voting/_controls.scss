@@ -1,0 +1,19 @@
+/*
+  Buttons are left as the browser draws them. Primary actions only get the accent colour.
+*/
+.primary-button {
+  background-color: var(--voting-accent);
+
+  &:hover:not(:disabled) {
+    background-color: var(--voting-accent-selected);
+  }
+}
+
+/* A centred row of buttons under a panel's or dialog's content: Your Votes, inventory, loot and leave dialogs */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

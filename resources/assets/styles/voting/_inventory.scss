@@ -1,214 +1,84 @@
 @use 'mixins' as *;
 
-/* Reward inventory */
-.inventory {
-  padding: var(--section-padding, 1rem 2rem);
-  background: var(--voting-surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  &::before {
-    content: none;
-  }
-}
-
-.inventory__title {
-  @include reset-text;
-  width: fit-content;
-  margin: 0 auto;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--voting-text);
-}
-
-.inventory__body {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  overflow-y: hidden;
-}
-
+/* Reward inventory, a .panel */
 .inventory__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0.5em;
+  gap: 0.5rem; /* the same as between nominee cards */
 
-  @media (max-width: 1100px) {
+  @include narrow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 600px) {
+  @include mobile {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.inventory__actions {
-  display: flex;
-  justify-content: center;
-  column-gap: 10px;
-  position: relative;
-  z-index: 20;
-  margin-top: 10px;
-  text-align: center;
-
-  @include mobile {
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
-}
-
-/* Reward card used in the inventory, for the gold count and in the loot modal. */
+/* Reward card: in the inventory (with equip toggles), for the shekel count, and in the loot modal */
 .item-card {
   display: flex;
   align-items: center;
-  flex-basis: 100%;
-  position: relative;
-  z-index: 2;
-  padding: 5px 15px;
-  background: var(--item-card-color);
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem;
   border: 1px solid var(--voting-border);
-  border-radius: 4px;
-  box-shadow: var(--voting-item-shadow);
+  background: var(--item-card-color);
   font-family: var(--font-display);
-  -webkit-mask-image: none;
-  mask-image: none;
 
-  :where(.inventory__grid) & {
-    min-width: 0;
-    flex-wrap: nowrap;
-    padding: 0.5rem;
-    gap: 0.5rem;
+  &--shekels {
+    background: var(--voting-accent-selected);
   }
 
-  &--gold {
-    background: var(--theme-yellow);
-  }
-
+  /* Fills its loot box, so it doesn't draw a second box inside it */
   &--loot {
     flex-direction: column;
     min-height: 150px;
-    padding: 10px;
-
-    @media screen and (max-width: 550px) {
-      font-size: 15px;
-    }
+    padding: 0.75rem;
+    border: 0;
+    background: none;
   }
 }
 
 .item-card__image {
-  display: block;
   flex-shrink: 0;
-  width: 50px;
-  max-width: 100%;
-  height: 50px;
-  margin-inline-end: 5px;
-  padding: 5px;
-  border-radius: 10px;
-  background: var(--voting-surface-muted);
+  width: 2rem;
+  height: 2rem;
   object-fit: contain;
 
-  :where(.inventory__grid) & {
-    width: 2rem;
-    height: 2rem;
-    margin-inline-end: 0;
-    padding: 0.25rem;
-  }
-
+  /* Rewards in the lootbox get a large image over the name */
   :where(.item-card--loot) & {
-    margin-bottom: 5px;
+    width: 6rem;
+    height: 6rem;
   }
 }
 
 .item-card__name {
-  width: 100%;
-  padding-left: 3px;
-  padding-right: 3px;
-  color: var(--voting-text);
-  font-size: 1.4em;
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 
-  :where(.inventory__grid) & {
-    flex: 1;
-    min-width: 0;
-    font-size: 1rem;
-  }
-
   :where(.item-card--loot) & {
-    flex-grow: 1;
     display: flex;
     align-items: center;
-    justify-content: center;
+    text-align: center;
   }
 }
 
+/* Toggle buttons on inventory items (buddie, music, CSS); aria-pressed shows whether the reward is equipped */
 .item-card__actions {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  column-gap: 3px;
   flex-shrink: 0;
-  width: 125px;
-
-  :where(.inventory__grid) & {
-    width: auto;
-    justify-content: flex-end;
-  }
+  gap: 0.25rem;
 }
 
-/* Equip toggle; aria-pressed reflects whether the reward is active */
-.item-card__action {
-  min-width: 0;
-  height: 2.1875rem;
-  border: 1px solid var(--item-action-border);
-  border-radius: 0.25rem;
-  background: var(--item-action-background);
-  color: var(--voting-text);
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--item-action-hover-background);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--voting-accent-dark);
-    outline-offset: 2px;
-  }
-
-  &[aria-pressed="true"] {
-    background: var(--item-action-active-background);
-    border-color: var(--voting-accent-dark);
-    color: var(--voting-text);
-  }
+.item-card__action[aria-pressed="true"] {
+  background-color: var(--item-action-active-background);
 }
 
-/* Hidden form revealed by the Konami code */
-.cheat-code {
-  margin: 20px 0 10px;
-}
-
-.cheat-code__label {
-  display: block;
-  margin-bottom: 10px;
-  text-align: center;
-  font-size: 40px;
-
-  @include mobile {
-    font-size: 30px;
-  }
-}
-
-.cheat-code__row {
+/* Cheat code section, revealed by the Konami code */
+.cheat-code__form {
   display: flex;
-  width: 400px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.cheat-code__submit {
-  margin-left: 5px;
+  justify-content: center;
+  gap: 0.5rem;
 }

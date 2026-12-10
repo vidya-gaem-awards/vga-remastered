@@ -2,10 +2,8 @@
 
 <header class="site-header">
     <a class="site-header__logo" href="{{ route('index') }}">
-        <img class="site-header__logo-image" src="{{ asset($logoPath) }}" alt="/v/GAs">
+        <img class="site-header__logo-image" src="{{ asset($logoPath) }}" alt="">
+        <span class="site-header__title">{{ year() }} Vidya Gaem Awards</span>
     </a>
-    <div class="site-header__sign">
-        <p class="site-header__text">{{ $text }}</p>
-    </div>
+    <p class="site-header__text">{{ $text }}</p>
 </header>
-    

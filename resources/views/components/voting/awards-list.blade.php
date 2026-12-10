@@ -1,12 +1,7 @@
 @props(['awards', 'currentAward', 'allVotes', 'votingOpen'])
 
-<div class="awards-list">
-    @if($votingOpen)
-        <span class="awards-list__remaining">{{ $awards->filter(fn ($a) => !$allVotes[$a->id])->count() }} left</span>
-    @endif
-    <h2 class="awards-list__title">
-        AWARDS
-    </h2>
+<section {{ $attributes->class('awards-list panel') }}>
+    <h2 class="section-title">Awards</h2>
 
     <ul class="awards-list__items">
         @foreach($awards as $award)
@@ -23,13 +18,5 @@
             </li>
         @endforeach
     </ul>
-
-    @auth
-        <p class="awards-list__home">
-            <a class="awards-list__home-link" href="{{ route('home') }}">&lt; Return home</a>
-        </p>
-    @endauth
-
-    <div class="awards-list__hibiscus"></div>
-</div>
+</section>
 
