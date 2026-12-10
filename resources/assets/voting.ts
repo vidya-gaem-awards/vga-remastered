@@ -19,7 +19,6 @@ declare var votingEnabled: boolean;
 declare var lastVotes: any;
 declare var currentAward: string;
 declare var postURL: string;
-declare var votingStyle: any;
 declare const lootboxSettings: any;
 declare const lootboxTiers: any;
 declare const rewards: Record<string, Item>;
@@ -742,29 +741,12 @@ jQuery(function () {
     var resetButton = $('[data-js="vote-reset"]');
     var submitButton = $('[data-js="vote-submit"]');
 
-    // Only used in the "drag from left to right" (legacy) layout
-    var legacyBallot = $('[data-js="legacy-ballot"]');
-    var nomineeColumn = $('[data-js="legacy-pool"]');
-    var voteColumn = $('[data-js="legacy-votes"]');
-    var voteColumnBoxes = voteColumn.find('[data-js="legacy-slot"]');
-    var dragged;
-    var draggedFrom;
-
-    // Only used in the "drag from top to bottom" layout
     var topArea = $('[data-js="pool"]');
     var bottomArea = $('[data-js="ballot"]');
     var bottomAreaContainer = $('[data-js="ballot-inner"]');
 
     function nomineeCard(id): JQuery<HTMLElement> {
         return $('[data-js="nominee"]').filter(`[data-nominee="${id}"]`);
-    }
-
-    function legacyNominee(id): JQuery<HTMLElement> {
-        return $('[data-js="legacy-nominee"]').filter(`[data-nominee="${id}"]`);
-    }
-
-    function legacyVoteSlot(slot): JQuery<HTMLElement> {
-        return voteColumnBoxes.filter(`[data-slot="${slot}"]`);
     }
 
     var sortableOptions = {
@@ -815,81 +797,11 @@ jQuery(function () {
         });
     }
 
-    // Legacy
-    voteColumnBoxes.each(function () {
-        $(this).html("");
-    });
-
-    nomineeColumn.height(voteColumn.height());
-
-    $('[data-js="legacy-nominee"]').draggable({
-        containment: '[data-js="legacy-ballot"]',
-        distance: 20,
-        opacity: 0.75,
-        zIndex: 100,
-        revert: "invalid",
-        revertDuration: 200,
-    })
-        //when you start dragging, it puts the elements in variables
-        .bind('dragstart', function (event) {
-            dragged = $(this);
-            draggedFrom = $(this).parent();
-        });
-
-    //be able to drop nominees in voteBoxes
-    voteColumnBoxes.droppable({
-        drop: function (event, ui) {
-            var dropped = ui.draggable;
-            var droppedOn = $(this);
-
-            //if you're dropping the nominee exactly where you took it from, it cancels the drop
-            if (droppedOn.attr("data-slot") === draggedFrom.attr("data-slot")) {
-                $(dragged).draggable("option", "revert", true);
-                return
-            }
-
-            unlockVotes();
-
-            //put the content of the box you're voting over in a variable (.detach keeps the draggable)
-            var stuffDeleted = droppedOn.contents().detach();
-
-            //add your dragged vote to the box
-            $(dropped).detach().css({top: 0, left: 0}).appendTo(droppedOn);
-
-            //put what you deleted back where your vote came from
-            draggedFrom.append(stuffDeleted);
-
-            updateNumbers();
-        }
-    });
-
-    //be able to drop nominees back in the original container
-    nomineeColumn.find('[data-js="legacy-slot"]').droppable({
-        drop: function (event, ui) {
-            var dropped = ui.draggable;
-            var droppedOn = $(this);
-
-            //if you're dropping the nominee exactly where you took it from, it cancels the drop
-            if (droppedOn.attr("data-slot") === draggedFrom.attr("data-slot")) {
-                $(dragged).draggable("option", "revert", true);
-                return;
-            }
-
-            unlockVotes();
-
-            //add your dragged vote to the container
-            $(dropped).detach().css({top: 0, left: 0}).appendTo(droppedOn);
-
-            //empty the number
-            dropped.find('[data-js="nominee-rank"]').text("");
-        }
-    });
-
     moveNomineesBack(false);
 
     // Update interface to indicate that the votes have been succesfully submitted and changed.
     function lockVotes() {
-        bottomAreaContainer.add(legacyBallot).attr('data-locked', '');
+        bottomAreaContainer.attr('data-locked', '');
         $('[data-js="ballot-title"]').text("Your Votes");
         submitButton.prop('hidden', true).attr('title', 'Saved!');
 
@@ -899,7 +811,7 @@ jQuery(function () {
 
     // Update interface to indicate that there have been changes since the last submitted vote.
     function unlockVotes() {
-        bottomAreaContainer.add(legacyBallot).removeAttr('data-locked');
+        bottomAreaContainer.removeAttr('data-locked');
         $('[data-js="ballot-title"]').text("Your Votes (unsaved)");
         submitButton.prop('hidden', false).attr('title', 'Submit Votes');
         votesChanged = true;
@@ -920,98 +832,27 @@ jQuery(function () {
         });
 
         $('[data-js="next-preference"]').text(getOrdinal(ballotCards.length + 1));
-
-        voteColumnBoxes.each(function () {
-            $(this).find('[data-js="nominee-rank"]').text("#" + $(this).attr("data-slot"));
-        });
     }
 
     // Resets all nominees back to the user's last submitted vote.
     // If there is no last submitted vote, or if resetAll is set to true, will move all nominees back into the top pane.
     function moveNomineesBack(resetAll) {
-        if (votingStyle === 'legacy') {
-            var voteBoxes = nomineeColumn.find('[data-js="legacy-slot"]');
-            if (resetAll || lastVotes.length === 0) {
-                var allNominees = [];
-                $('[data-js="legacy-nominee"]').each(function () {
-                    allNominees.push($(this).detach());
-                });
+        bottomArea.find('[data-js="nominee"]').each(function () {
+            var element = $(this);
+            element.detach().appendTo(topArea);
+        });
 
-                for (i = 0; i < allNominees.length; i++) {
-                    $(voteBoxes[i]).append(allNominees[i]);
-                }
-            } else {
-                var haveVotedFor = [];
-                for (i = 1; i < lastVotes.length; i++) {
-                    haveVotedFor.push(legacyNominee(lastVotes[i]).detach());
-                }
-                var theRest = $('[data-js="legacy-nominee"]').detach();
-                for (i = 0; i < lastVotes.length; i++) {
-                    legacyVoteSlot(i + 1).append(haveVotedFor[i]);
-                }
-                for (i = 0; i < theRest.length; i++) {
-                    $(voteBoxes[i + lastVotes.length - 1]).append(theRest[i]);
-                }
+        if (!resetAll) {
+            for (var i = 1; i < lastVotes.length; i++) {
+                var element = nomineeCard(lastVotes[i]);
+                element.detach().appendTo(bottomArea);
             }
-            resetLeftSide();
-
-        } else {
-            bottomArea.find('[data-js="nominee"]').each(function () {
-                var element = $(this);
-                element.detach().appendTo(topArea);
-            });
-
-            if (!resetAll) {
-                for (var i = 1; i < lastVotes.length; i++) {
-                    var element = nomineeCard(lastVotes[i]);
-                    element.detach().appendTo(bottomArea);
-                }
-            }
-            resetTopArea();
         }
-
+        resetTopArea();
         updateNumbers();
 
         if (previousLockExists) {
             lockVotes();
-        }
-    }
-
-    function resetLeftSide() {
-        var muhNominees = nomineeColumn.find('[data-js="legacy-nominee"]').detach();
-
-        muhNominees = ($(muhNominees) as any).sort(function (a, b) {
-            var contentA = parseInt($(a).attr('data-order'));
-            var contentB = parseInt($(b).attr('data-order'));
-            return (contentA < contentB) ? -1 : (contentA > contentB) ? 1 : 0;
-        });
-
-        var voteBoxes = nomineeColumn.find('[data-js="legacy-slot"]');
-
-        for (var i = 0; i < muhNominees.length; i++) {
-            $(voteBoxes[i]).append(muhNominees[i]);
-        }
-    }
-
-    function sortRightSide() {
-        //variable that I'm using to know which voteBox the loop is at
-        var currentVoteBox = 0;
-        var listVoteBox = [];
-
-        //pass through every voteBox, empty them while placing the vote in the array, ignoring the empty voteBoxes
-        voteColumnBoxes.each(function () {
-            currentVoteBox++;
-
-            if ($(this).find('[data-js="legacy-nominee"]').length > 0) {
-                listVoteBox.push($(this).contents().detach());
-            }
-        });
-
-        //put the votes back in the voteBoxes
-        for (var i = 0; i < currentVoteBox; i++) {
-            if (listVoteBox[i]) { //if it exists
-                listVoteBox[i].appendTo(legacyVoteSlot(i + 1));
-            }
         }
     }
 
@@ -1032,8 +873,6 @@ jQuery(function () {
     // Reset Votes
     resetButton.on('click', function () {
         moveNomineesBack(true);
-        resetTopArea();
-        resetLeftSide();
         unlockVotes();
 
         const voteAreas = topArea.add(bottomArea);
@@ -1054,26 +893,12 @@ jQuery(function () {
         }
 
         lockVotes();
-        if (votingStyle === 'legacy') {
-            sortRightSide();
-            updateNumbers();
-        }
 
         var preferences = [null];
 
-        if (votingStyle === 'legacy') {
-            voteColumnBoxes.each(function () {
-                var slot = $(this).attr("data-slot");
-                var nomineeID = $(this).find('[data-js="legacy-nominee"]').attr("data-nominee");
-                if (nomineeID !== undefined) {
-                    preferences[slot] = nomineeID;
-                }
-            });
-        } else {
-            bottomArea.find('[data-js="nominee"]').each(function (index) {
-                preferences[index + 1] = $(this).attr('data-nominee');
-            });
-        }
+        bottomArea.find('[data-js="nominee"]').each(function (index) {
+            preferences[index + 1] = $(this).attr('data-nominee');
+        });
 
         lastVotes = preferences;
 
@@ -1234,7 +1059,7 @@ jQuery(function () {
                 e.returnValue = '';
             }
         });
-        
+
         // The leave modal is only rendered while voting is open.
         const leaveModal = document.querySelector<HTMLElement>('[data-js="leave-modal"]');
         const continueEl = leaveModal?.querySelector('[data-js="leave-continue"]') as HTMLAnchorElement;
@@ -1254,7 +1079,7 @@ jQuery(function () {
             if(!leaveModal) return;
             if(!votesChanged) return;
 
-            const target = e.target as Element; 
+            const target = e.target as Element;
             if(target == continueEl) { // user has manually requested to leave
                 votesChanged = false;
                 return;
@@ -1265,7 +1090,7 @@ jQuery(function () {
             if (link && link.href) {
                 continueEl.href = link.href;
                 leaveModal.hidden = false;
-                e.preventDefault(); 
+                e.preventDefault();
             }
         });
     }

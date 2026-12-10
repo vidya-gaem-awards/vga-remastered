@@ -153,13 +153,6 @@ class VotingController extends Controller
             15 => 'height3 width5',
         ];
 
-        // @TODO: Probably remove support for the old voting page.
-        if ($request->query->get('legacy') === '1') {
-            $request->session()->put('legacyVotingPage', true);
-        } elseif ($request->query->get('legacy') === '0') {
-            $request->session()->put('legacyVotingPage', false);
-        }
-
         // Fake ads
         // @TODO: Advertisements and related functionality are not currently implemented.
         $adverts = [];
@@ -226,7 +219,6 @@ class VotingController extends Controller
             'votes' => $voteJSON,
             'allVotes' => $simpleVotes,
             'voteButtonSizeMap' => $voteDialogMapping,
-            'votingStyle' => $request->session()->get('legacyVotingPage', false) ? 'legacy' : 'new',
             'decorations' => $decorations,
             'items' => $items,
             'lootboxSettings' => $lootboxSettings,

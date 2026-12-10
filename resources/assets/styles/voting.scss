@@ -13,7 +13,7 @@
 // - Prefer overriding the custom properties in voting/_tokens.scss (fonts, panel images, colours) over individual rules.
 // - Stable class names (renaming these is a breaking change for rewards):
 //   page-section, site-header, award-poster, award-header, poster, nominee-grid, nominee-card, ballot, next-award,
-//   legacy-ballot, legacy-nominee, start-message, awards-list, bamboo-frame, inventory, item-card, cheat-code,
+//   start-message, awards-list, bamboo-frame, inventory, item-card, cheat-code,
 //   loot-modal, loot-slot, error-modal, leave-modal, reward-buddie, and buddy-helper--1 to --6 (empty anchors for extra decorations).
 // - Useful state hooks: .nominee-card[data-zone="pool"|"ballot"], .ballot__inner[data-locked],
 //   .awards-list__link[data-voted] / [aria-current="page"], .item-card__action[aria-pressed="true"].
@@ -24,7 +24,6 @@
 @use 'voting/award-poster';
 @use 'voting/nominee-card';
 @use 'voting/ballot';
-@use 'voting/legacy-ballot';
 @use 'voting/start-message';
 @use 'voting/awards-list';
 @use 'voting/inventory';

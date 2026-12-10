@@ -57,7 +57,6 @@
             var votingEnabled = {{ $votingOpen ? 'true' : 'false' }};
             var lastVotes = {{ Js::from($votes) }};
             var postURL = "{{ route('voting.post', $award) }}";
-            var votingStyle = "{{ $votingStyle }}";
         </script>
     @endif
 
@@ -102,11 +101,10 @@
                     :prev-award="$prevAward"
                     :next-award="$nextAward"
                     :voting-open="$votingOpen"
-                    :voting-closed="$votingClosed"
-                    :voting-style="$votingStyle" />
+                />
             </div>
 
-            @if($votingOpen && $votingStyle !== 'legacy')
+            @if($votingOpen)
                 <div class="page-section page-section--ballot">
                     <x-voting.ballot :next-award="$nextAward" />
                 </div>
