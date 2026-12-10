@@ -1,72 +1,55 @@
 @use 'mixins' as *;
 
+/* Logo, show title and voting status at the top of the page */
 .site-header {
   display: flex;
-  justify-content: center;
   align-items: center;
-  margin-bottom: 6px;
-  height: 140px;
-
-  @media screen and (max-width: 1000px) {
-    justify-content: space-between;
-  }
-
-  @media screen and (max-width: 690px) {
-    justify-content: center;
-  }
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(1300px, calc(100% - 2rem)); /* the same column as .page-section */
+  margin: 0 auto;
+  padding: 1rem 0;
 }
 
+/* Logo with the show title beside it, together linking to the home page */
 .site-header__logo {
-  height: 100%;
-  display: block;
-  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  color: var(--voting-text);
+  text-decoration: none;
 
-  @media screen and (max-width: 1000px) {
-    margin-right: 20px;
-  }
-
-  @media screen and (max-width: 690px) {
-    display: none;
+  @include mobile {
+    gap: 0.5rem;
   }
 }
 
 .site-header__logo-image {
-  max-width: 100%;
-  max-height: 100%;
+  flex-shrink: 0;
+  height: 3.5rem;
 }
 
-.site-header__sign {
-  display: flex;
-  width: 50%;
-  padding: 27px 80px;
-  position: relative;
-  background-image: var(--image-header-sign);
-  background-size: 100% 100%;
+.site-header__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1.2;
 
-  @media screen and (max-width: 870px) {
-    width: 70%;
-  }
-
-  @media screen and (max-width: 690px) {
-    width: 100%;
+  @include mobile {
+    font-size: 1.125rem;
   }
 }
 
 .site-header__text {
-  @include reset-text;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 90px;
-  font-family: var(--font-script);
+  margin: 0;
   color: var(--header-text-color);
-  font-size: 43px;
-  text-align: center;
-  line-height: 0.9;
-  mix-blend-mode: color-burn;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: right;
 
-  @media screen and (max-width: 1200px) {
-    font-size: 40px;
+  @include mobile {
+    font-size: 0.9375rem;
+    line-height: 1.2;
   }
 }

@@ -1,0 +1,14 @@
+/* Local development only: buttons that open hidden elements (see components/voting/test-panel.blade.php) */
+.test-panel {
+  position: fixed;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--voting-border);
+  background: var(--voting-surface);
+  font-size: 0.75rem;
+}

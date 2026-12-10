@@ -1,0 +1,70 @@
+@use 'mixins' as *;
+
+/* Mobile-only instruction bar above the nominee pool */
+.award-panel__mobile-hint {
+  display: none;
+  width: 100%;
+  margin-bottom: 0.5rem; /* the same space as between nominee cards */
+  padding: 0.5rem;
+  background: var(--voting-accent);
+  color: var(--voting-text);
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  @include mobile {
+    display: block;
+  }
+}
+
+/* Award title and subtitle, above the award panel, with the arrows at the left and right edges of the page column */
+.award-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+}
+
+.award-header__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.award-header__name {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  line-height: 1.2;
+
+  @include mobile {
+    font-size: 1.625rem;
+  }
+}
+
+.award-header__subtitle {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-script);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--voting-text);
+
+  @include mobile {
+    font-size: 1.125rem;
+  }
+}
+
+/* Previous/next award buttons: native buttons, only sized so they're easy to hit */
+.award-header__arrow {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.25rem;
+
+  @include mobile {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+  }
+}

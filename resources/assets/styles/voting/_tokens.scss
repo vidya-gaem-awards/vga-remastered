@@ -1,49 +1,54 @@
 // Design tokens for the voting page.
 //
 // Rewards can reskin the page by overriding these on the root element, e.g.
-//   html.reward-spooky { --font-display: "Creepster", sans-serif; --image-postcard: url(/rewards/spooky.webp); }
-// The palette colours (--theme-red, --theme-yellow, ...) live in public/css/theme.css and can be overridden the same way.
+//   html.reward-spooky { --font-display: "Creepster", sans-serif; --image-logo: url(/rewards/spooky.webp); }
+// Keep voting colour literals here; components use these shared tokens.
+// Defaults are theme-neutral: no year's fonts, palette or images. Where a value has been
+// stable across past years (2017–2025 sites), that value is used.
 
 :root {
   // Fonts
-  --font-display: "Voting Title", sans-serif;
-  --font-display-filled: "Voting Title Filled", sans-serif;
-  --font-script: "Cursive Decoration", cursive, sans-serif;
-  --font-hand: "Handwritten", sans-serif;
-  --font-chalk: "Chalk", sans-serif;
-  --font-pixel: "NES Pixel", monospace;
+  // The body stack is Bootstrap 5's (--bs-font-sans-serif). Code and keys use the browser's monospace.
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  // Themes can give these their own fonts; by default they match the body.
+  --font-display: var(--font-body);
+  --font-script: var(--font-body);
+  --font-hand: var(--font-body);
 
-  // Panel backgrounds
-  --image-postcard: url("/2025images/blank-postcard.webp");
-  --image-postcard-art: url("/2025images/postcard-art.webp");
-  --image-header-sign: url("/2025images/surfboard.webp");
-  --image-chalkboard: url("/2025images/chalkboard.webp");
-  --image-bamboo: url("/2025images/bamboo-loop.webp");
-  --image-bamboo-vertical: url("/2025images/bamboo-loop-vert.webp");
-  --image-inventory-border: url("/2025images/rattan-border.webp");
-  --image-inventory-background: url("/2025images/wicker-seamless.webp");
-  --image-item-card: url("/2023images/parchment.jpg");
-  --image-item-card-gold: url("/2022images/orangebg-no-rivet.png");
-  --image-loot-water: url("/2025images/Water.gif");
-  --image-start-logo: url("/2025images/vga_logo.webp");
+  // Resources
+  --image-logo: url("/generic-theme/vga-logo-placeholder.webp");
 
-  // Decorations
-  --image-award-arrow: url("/2025images/wave-arrow.svg");
-  --image-ballot-decoration: url("/2025images/coconuts-1.svg");
-  --image-awards-decoration: url("/2025images/hibiscus 2.svg");
+  // Shared palette
+  --voting-background: #EEF2FF; // Yotsuba B, as used by the rest of the site (core.css)
+  --voting-surface: #D7D9EF; // dark Yotsuba blue, for panels, bars and dialogs
+  --voting-surface-inset: #fff; // boxes inside a blue panel or dialog
+  --voting-surface-muted: #f1f3f5;
+  --voting-text: #212529;
+  --voting-text-muted: #6c757d;
+  --voting-text-inverse: #fff; // text on dark badges
+  --voting-border: #b7c5d9; // Yotsuba B border, for panels, bars, dialogs and the boxes inside them
+  --voting-border-input: #ced4da;
+  --voting-accent: #fec544;
+  --voting-accent-selected: #ffe08a;
+  --voting-black: #000;
+  --voting-link: #125ba7;
+  --voting-success: #198754;
 
-  // Colours
-  --poster-inlay-color: #ffffffa3;
-  --header-text-color: #310707;
+  // Overlays
+  --voting-backdrop: #00000080;
+
+  // Component colours (retained as reward override hooks)
+  --header-text-color: var(--voting-text);
   --nominee-card-background: #2C2B31;
-  --nominee-info-background: rgba(50, 50, 50, 0.7);
+  --nominee-text-color: #fff;
+  --nominee-info-background: rgba(50, 50, 50, 0.5);
+  --nominee-flavor-background: rgba(0, 0, 0, 0.6);
+  --nominee-flavor-color: #fff;
+  --nominee-hint-background: rgba(0, 0, 0, 0.8);
+  --nominee-hint-color: #fff;
   --nominee-link-color: #93a7f5;
   --nominee-link-hover-color: #fec544;
-  --nominee-grip-color: #F0961F;
-  --awards-subtitle-color: #e1e1e1;
-  --item-card-color: #D6BD97;
-  --item-action-background: #42302E;
-  --item-action-hover-background: #7A5C49;
-  --item-action-border: #160B09;
-  --item-action-active-background: #F8E98E;
+  --awards-subtitle-color: var(--voting-text-muted);
+  --item-card-color: var(--voting-surface-inset);
+  --item-action-active-background: var(--voting-accent-selected);
 }

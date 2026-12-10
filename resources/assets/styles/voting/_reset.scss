@@ -1,0 +1,55 @@
+/*
+  Minimal reset. The voting page has its own layout (base/voting.blade.php) and no longer loads
+  Bootstrap's reboot, core.css or theme.css, so the few base rules it relied on live here.
+*/
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--voting-text);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+a {
+  color: var(--voting-link);
+}
+
+/* Form controls otherwise use a smaller system font than the page */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+[type="button"],
+[type="submit"] {
+  cursor: pointer;
+}
+
+/* The page shows and hides most elements with the hidden attribute, so it must always win. */
+[hidden] {
+  display: none !important;
+}

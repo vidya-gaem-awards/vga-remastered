@@ -1,49 +1,49 @@
 @use 'mixins' as *;
 
-/* Container for nominee cards: the pool inside the award poster, and the ballot under "Your Votes" */
+/*
+  Container for nominee cards: the pool inside the award panel, and the ballot under "Your Votes".
+  Both lay cards out the same way: rows packed from the top, centred horizontally, with the
+  same gap between cards across and down.
+*/
+$nominee-gap: 0.5rem;
+
 .nominee-grid {
   display: flex;
   justify-content: center;
   align-items: center;
+  align-content: flex-start;
   flex-wrap: wrap;
-  padding: 5px;
+  gap: $nominee-gap;
   min-height: 350px;
-  transition: 0.2s all;
 
   @include mobile {
     min-height: 100px;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  &--pool:empty {
-    background: rgba(0, 0, 0, 0.2);
   }
 
   &--ballot {
-    position: relative;
-    z-index: 0;
-    row-gap: 5px;
-    min-height: 450px;
+    /* Centre the placeholder in the empty ballot */
+    &:empty {
+      align-content: center;
+    }
 
     &:empty::before {
-      content: "Dear /v/GA's,\A\AI didn't play shit this year.\APut my votes towards Concord. \A\ALots of love,     ←lie\A Anon";
+      content: "Pick nominees above to add them to your ballot.";
       display: block;
       white-space: pre;
-      color: var(--theme-black);
+      color: var(--voting-text-muted);
       font-family: var(--font-hand);
-      font-size: 1.5em;
+      font-size: 1.5rem;
+
+      @include mobile {
+        width: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+      }
     }
   }
 
-  &[data-dragging] {
-    background: rgba(255, 255, 255, 0.5);
-  }
-
-  :where(&[data-flash]) .nominee-card {
-    background: white;
-  }
-
+  /* Reset Votes sets data-flash for 0.2s: the cards fade out and back in */
   :where(&[data-flash]) .nominee-card__body {
     opacity: 0;
   }
@@ -59,20 +59,16 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  width: calc(25% - 12px);
-  margin: 0 6px 7px;
+  width: calc((100% - 3 * #{$nominee-gap}) / 4);
   user-select: none;
   letter-spacing: 0.25px;
-  transition: 0.3s linear all;
 
-  @media screen and (max-width: 1100px) {
-    width: calc(100% / 3 - 10px);
+  @include narrow {
+    width: calc((100% - 2 * #{$nominee-gap}) / 3);
   }
 
   @include mobile {
     width: 100%;
-    flex-basis: 100%;
-    margin-bottom: 5px;
   }
 
   &--votable {
@@ -80,68 +76,26 @@
   }
 }
 
+/* The nominee's image (--nominee-image, set inline) at the standard 548×300 shape; a short strip on mobile */
 .nominee-card__body {
   position: relative;
   width: 100%;
-  transition: 0.3s linear all;
+  aspect-ratio: 548 / 300;
   background-color: var(--nominee-card-background);
-  background-position: center;
-  font-family: var(--font-hand);
-  font-size: large;
-
-  @include mobile {
-    height: 75px;
-  }
-}
-
-.nominee-card__image {
-  /* Fixed aspect ratio: padding-top percentages are relative to the width. */
-  padding-top: calc(300 / 548 * 100%);
-  box-shadow: inset 0 0 15px rgb(11, 9, 9);
   background-image: var(--nominee-image);
   background-size: 100% 100%;
+  background-position: center;
+  font-family: var(--font-hand);
+  transition: opacity 0.2s;
 
-  :where(.nominee-card[data-zone="ballot"]) & {
-    box-shadow: 0 0 8px rgb(11, 9, 9);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 
   @include mobile {
-    padding: 0;
-    height: 100%;
+    aspect-ratio: auto;
+    height: 4.75rem;
     background-size: cover;
-    background-position: center;
-  }
-}
-
-/* Desktop: the whole card is the drag handle */
-.nominee-card__drag-area {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 50;
-
-  @include mobile {
-    display: none;
-  }
-}
-
-/* Mobile: only the grip on the right of ballot cards is a drag handle */
-.nominee-card__grip {
-  display: none;
-
-  @include mobile {
-    :where(.nominee-card[data-zone="ballot"]) & {
-      display: block;
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 25px;
-      height: 100%;
-      padding: 5px;
-      background: var(--nominee-grip-color);
-      text-align: center;
-    }
   }
 }
 
@@ -149,20 +103,16 @@
 .nominee-card__rank {
   display: none;
   position: absolute;
-  left: 18px;
-  top: 5px;
+  left: 1rem;
+  top: 0.25rem;
   z-index: 1;
-  color: var(--theme-white);
-  text-shadow: 2px 2px black;
+  color: var(--nominee-text-color);
+  text-shadow: 2px 2px var(--voting-black);
   font-family: var(--font-script);
-  font-size: 30px;
+  font-size: 1.875rem;
 
   :where(.nominee-card[data-zone="ballot"]) & {
     display: block;
-  }
-
-  :where(.nominee-card[data-dragging]) & {
-    display: none;
   }
 
   @include desktop {
@@ -175,14 +125,18 @@
     position: static;
     align-self: stretch;
     text-align: center;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
+    font-family: var(--font-body);
+    font-size: 1rem;
     letter-spacing: unset;
-    color: black;
+    color: var(--voting-text);
     text-shadow: unset;
 
     &::after {
-      content: ' - tap to remove or drag handle to reorder';
+      content: ' - tap to remove';
+    }
+
+    :where(.nominee-card[data-zone="pool"]) & {
+      display: none;
     }
   }
 }
@@ -194,24 +148,22 @@
   bottom: 0;
   width: 100%;
   z-index: 301;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 8px 8px 8px;
-  background-color: var(--theme-red);
-  color: var(--theme-white);
+  padding: 0.5rem;
+  background-color: var(--nominee-hint-background);
+  color: var(--nominee-hint-color);
   text-align: center;
-  line-height: 1em;
+  line-height: 1;
 
   @include desktop {
     :where(.nominee-card[data-zone="pool"]:hover) &--add,
     :where(.nominee-card[data-zone="ballot"]:hover) &--remove {
-      display: flex;
+      display: block;
     }
   }
 }
 
 .nominee-card__hint-name {
-  color: var(--theme-yellow);
+  color: var(--voting-accent);
 }
 
 .nominee-card__flavor {
@@ -221,32 +173,34 @@
   left: 0;
   z-index: 40;
   width: 100%;
-  padding: 10px 15px;
-  background-color: var(--theme-white);
-  color: var(--theme-black);
-  font-size: 1.08em;
-  line-height: 15px;
+  padding: 0.5rem;
+  background-color: var(--nominee-flavor-background);
+  color: var(--nominee-flavor-color);
+  font-size: 0.8125rem;
+  line-height: 1; /* tight, to fit over the image; longer text is smaller and tighter still */
   text-align: center;
   user-select: all;
 
   &--short {
-    font-size: 1.1em;
-    line-height: 1em;
+    font-size: 1.125rem;
+  }
+
+  &--medium,
+  &--long,
+  &--extra-long {
+    line-height: 0.9;
   }
 
   &--medium {
-    font-size: 0.9em;
-    line-height: 0.9em;
+    font-size: 0.875rem;
   }
 
   &--long {
-    font-size: 0.82em;
-    line-height: 0.9em;
+    font-size: 0.8125rem;
   }
 
   &--extra-long {
-    font-size: 0.75em;
-    line-height: 0.9em;
+    font-size: 0.75rem;
   }
 
   @include desktop {
@@ -262,28 +216,27 @@
   left: 0;
   width: 100%;
   z-index: 300;
-  padding: 2px 3px;
+  padding: 0.25rem;
   background: var(--nominee-info-background);
-  text-shadow: 1px 1px black;
+  text-shadow: 1px 1px var(--voting-black);
 }
 
 .nominee-card__name {
   text-align: center;
-  color: var(--theme-yellow);
-  font-size: 1.1em;
-  line-height: 1.1;
+  color: var(--nominee-text-color);
+  font-size: 1.125rem;
+  line-height: 1.2;
 }
 
 .nominee-card__subtitle {
   margin-top: 0;
   text-align: center;
-  color: var(--theme-white);
-  font-size: 0.7em;
-  line-height: 1.1;
+  color: var(--nominee-text-color);
+  font-size: 0.6875rem;
+  line-height: 1.2;
 
   a {
     color: var(--nominee-link-color);
-    text-decoration: underline;
 
     &:hover {
       color: var(--nominee-link-hover-color);

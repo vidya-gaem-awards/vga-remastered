@@ -1,50 +1,39 @@
-@use 'mixins' as *;
-
 /* Shown at /vote when no award is selected */
 .start-message {
   max-width: 1050px;
   margin: 0 auto 25px;
-  padding: 60px;
-  color: black;
-  font-family: var(--font-hand);
+  padding: var(--section-padding, 1rem);
+  color: var(--voting-text);
+  font-family: var(--font-display);
   font-size: 20px;
 }
 
 .start-message__intro {
+  align-items: center;
+  gap: 30px;
+
   @media screen and (min-width: 850px) {
     display: flex;
   }
 }
 
 .start-message__logo {
-  width: 340px;
-  background-image: var(--image-start-logo);
+  flex: 0 0 260px;
+  min-height: 140px;
+  background-image: var(--image-logo);
   background-size: contain;
+  background-position: center;
   background-repeat: no-repeat;
 }
 
-.start-message__headline,
-.start-message__tagline,
-.start-message__fineprint {
+.start-message__headline {
   margin: auto;
   width: fit-content;
   text-align: center;
-}
-
-.start-message__headline {
-  font-size: 40px;
-  line-height: 100%;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
   padding-bottom: 15px;
-}
-
-.start-message__tagline {
-  font-size: 30px;
-  line-height: 100%;
-}
-
-.start-message__fineprint {
-  font-size: 18px;
-  padding-top: 20px;
 }
 
 .start-message__nowrap {
@@ -52,20 +41,18 @@
 }
 
 .start-message__heading {
-  @include reset-text;
   text-align: center;
   font-size: 30px;
   font-weight: bold;
   line-height: normal;
-  color: black;
+  color: var(--voting-text);
 }
 
 .start-message__subheading {
-  @include reset-text;
   font-size: 21px;
   font-weight: bold;
   line-height: 1.2;
-  color: black;
+  color: var(--voting-text);
 }
 
 .start-message__text {
@@ -74,40 +61,6 @@
 
   &--instructions {
     padding-top: 30px;
-  }
-}
-
-.start-message__vote-styles {
-  display: flex;
-  gap: 30px;
-  padding: 10px 0;
-  line-height: 1;
-}
-
-.vote-style {
-  font-size: 1.2em;
-
-  &--virgin {
-    margin-top: 5px;
-    margin-bottom: 15px;
-  }
-
-  @media screen and (max-width: 720px) {
-    font-size: 0.9em;
-  }
-}
-
-.vote-style__image {
-  float: left;
-  width: auto;
-  height: 80px;
-  margin-right: 5px;
-  filter: sepia();
-  mix-blend-mode: color-burn;
-
-  @media screen and (max-width: 720px) {
-    margin-right: 100%;
-    margin-left: 10px;
   }
 }
 
@@ -123,4 +76,12 @@
   height: 40px;
   font-weight: bold;
   font-size: 16px;
+}
+
+@media screen and (max-width: 720px) {
+  .start-message__logo {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 20px;
+  }
 }

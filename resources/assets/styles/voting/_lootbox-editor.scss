@@ -1,13 +1,26 @@
 /* Draggable CSS editor shown to admins previewing a lootbox item (?lootbox=ID) */
 .lootbox-editor {
   position: absolute;
-  top: 5px;
-  left: 5px;
+  top: 0.25rem;
+  left: 0.25rem;
   z-index: 2000;
+  border: 1px solid var(--voting-border);
+  background: var(--voting-surface);
+  color: var(--voting-text);
+  font-size: 0.875rem;
 }
 
 .lootbox-editor__header {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--voting-border);
+  background: var(--voting-surface-muted);
   cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 .lootbox-editor__name,
@@ -15,8 +28,32 @@
   max-width: 300px;
 }
 
+.lootbox-editor__body {
+  padding: 0.75rem;
+}
+
+.lootbox-editor__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+/* Badge showing whether the reward CSS is applied; voting.ts sets data-active */
 .lootbox-editor__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--voting-text-muted);
+  color: var(--voting-text-inverse);
+  font-size: 0.75rem;
+  font-weight: bold;
   cursor: pointer;
+
+  &[data-active] {
+    background: var(--voting-success);
+  }
 }
 
 .lootbox-editor__code {
@@ -24,10 +61,54 @@
   max-height: 80vh;
   overflow-y: auto;
   resize: both;
-  border: 1px solid #ced4da;
-  font-size: 10px;
+  border: 1px solid var(--voting-border-input);
+  font-size: 0.625rem;
+}
+
+.lootbox-editor__details {
+  margin-top: 0.75rem;
+}
+
+.lootbox-editor__summary {
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.lootbox-editor__group {
+  margin-top: 1rem;
+}
+
+.lootbox-editor__hint {
+  margin: 0;
+  color: var(--voting-text-muted);
+  font-size: 0.75rem;
+}
+
+.lootbox-editor__shortcuts {
+  font-size: 0.75rem;
+}
+
+.lootbox-editor__range {
+  display: block;
+  width: 100%;
+}
+
+.lootbox-editor__range-labels {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lootbox-editor__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--voting-border);
+  background: var(--voting-surface-muted);
 }
 
 .lootbox-editor__saved {
-  font-size: 30px;
+  color: var(--voting-success);
+  font-size: 1.875rem;
 }

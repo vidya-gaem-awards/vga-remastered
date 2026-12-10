@@ -1,121 +1,49 @@
 @use 'mixins' as *;
 
-/* Chalkboard list of all awards (also used for navigation) */
+/* List of all awards (also used for navigation); a .panel */
 .awards-list {
-  position: relative;
-  margin-top: 120px;
-  margin-bottom: 30px;
-  padding: 40px 70px;
-  text-align: left;
-  background-image: var(--image-chalkboard);
-  background-size: 100% 100%;
-  color: white;
-  font-family: var(--font-chalk);
-}
-
-.awards-list__title {
-  @include reset-text;
-  position: relative;
-  margin-bottom: 10px;
-  text-align: center;
-  font-size: 67px;
-
-  @media screen and (max-width: 500px) {
-    font-size: 46px;
-  }
-}
-
-.awards-list__remaining {
-  position: absolute;
-  top: 20px;
-  right: -30px;
-  width: 200px;
-  rotate: 20deg;
-  line-height: 1;
-  font-size: 0.45em;
-  text-transform: uppercase;
-
-  @media screen and (max-width: 798px) {
-    top: -4px;
-    right: -67px;
-  }
-
-  @media screen and (max-width: 500px) {
-    top: -8px;
-    right: -103px;
-  }
+  font-family: var(--font-display);
 }
 
 .awards-list__items {
-  column-count: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem; /* rows closer together than the two columns */
+  margin: 0;
+  padding: 0;
   list-style: none;
-  padding-left: 10px;
-  font-family: var(--font-hand);
-  font-size: 22px;
-  line-height: 1;
-
-  @media screen and (max-width: 700px) {
-    column-count: 1;
-  }
-
-  @media screen and (max-width: 500px) {
-    font-size: 18px;
-  }
+  font-size: 1rem; /* body size, as in 2020–2022; 2023–2024 used 22px only for their display fonts */
+  line-height: 1.2;
 }
 
 .awards-list__item {
-  padding-bottom: 8px;
+  flex: 0 0 calc(50% - 0.5rem);
+  overflow-wrap: anywhere;
+
+  @include mobile {
+    flex-basis: 100%;
+  }
 }
 
 .awards-list__link {
+  color: inherit;
   text-decoration: none;
 
   &:hover {
     text-decoration: underline;
-    text-decoration-color: white;
   }
 }
 
 .awards-list__name {
   font-weight: bold;
-  color: white;
 
-  :where(.awards-list__link[data-voted]) & {
-    color: var(--theme-blue);
-  }
-
+  /* The award being viewed */
   :where(.awards-list__link[aria-current="page"]) & {
-    color: var(--theme-yellow);
-  }
-}
-
-.awards-list__subtitle {
-  color: var(--awards-subtitle-color);
-}
-
-.awards-list__home {
-  margin: 30px 0 0;
-}
-
-.awards-list__home-link {
-  font-family: var(--font-hand);
-  color: white;
-  text-decoration: none;
-
-  &:hover {
-    color: white;
     text-decoration: underline;
   }
 }
 
-.awards-list__hibiscus {
-  position: absolute;
-  top: -65px;
-  left: -36px;
-  z-index: 1;
-  width: 200px;
-  height: 150px;
-  background-image: var(--image-awards-decoration);
-  background-size: contain;
-  background-repeat: no-repeat;
+.awards-list__subtitle {
+  font-size: 0.8125rem; /* about 0.8em of the body size, as in 2020 */
+  color: var(--awards-subtitle-color);
 }
