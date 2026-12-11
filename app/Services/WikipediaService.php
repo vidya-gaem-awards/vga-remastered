@@ -33,6 +33,7 @@ class WikipediaService
         'apple watch' => ['Mobile', 'mobile'],
         'arcade' => ['Arcade', null],
         'atari vcs (2021 console)' => ['Atari VCS (2021)', null],
+        'atrvcs' => ['Atari VCS (2021)', null],
         'browser game' => ['PC', 'pc'],
         'dc' => ['DC', null],
         'dos' => ['DOS', 'pc'],
@@ -43,6 +44,7 @@ class WikipediaService
         'fire os' => ['Mobile', 'mobile'],
         'gamestick' => ['GameStick', null],
         'gb' => ['GB', null],
+        'gen' => ['SMD', null],
         'gba' => ['GBA', null],
         'gbc' => ['GBC', null],
         'game boy advance' => ['GBA', null],
@@ -59,6 +61,7 @@ class WikipediaService
         'java me' => ['Java ME', null],
         'lin' => ['Linux', 'pc'],
         'linux' => ['Linux', 'pc'],
+        'luna' => ['Luna', null],
         'mac' => ['macOS', 'pc'],
         'macintosh' => ['macOS', 'pc'],
         'macos' => ['macOS', 'pc'],
@@ -86,6 +89,8 @@ class WikipediaService
         'nintendo switch' => ['Switch', 'switch'],
         'nintendo switch 2' => ['Switch 2', 'switch2'],
         'nintendo wii' => ['Wii', 'wii'],
+        'ns' => ['Switch', 'switch'],
+        'ns2' => ['Switch 2', 'switch2'],
         'nvidia shield' => ['Mobile', null],
         'os x' => ['macOS', 'pc'],
         'osx' => ['macOS', 'pc'],
@@ -98,6 +103,7 @@ class WikipediaService
         'ps3' => ['PS3', 'ps3'],
         'ps4' => ['PS4', 'ps4'],
         'personal computer' => ['PC', 'pc'],
+        'pico4' => ['Pico 4', 'vr'],
         'playstation' => ['PSX', null],
         'playstation 2' => ['PS2', null],
         'playstation 3' => ['PS3', 'ps3'],
@@ -109,7 +115,11 @@ class WikipediaService
         'playstation vita' => ['Vita', 'vita'],
         'psn' => ['PSN', 'psn'],
         'psp' => ['PSP', null],
+        'psv' => ['Vita', 'vita'],
         'ps5' => ['PS5', 'ps5'],
+        'psvr' => ['PSVR', ['ps4', 'vr']],
+        'psvr2' => ['PSVR2', ['ps5', 'vr']],
+        'quest' => ['Quest', 'vr'],
         'psvita' => ['Vita', 'vita'],
         'quest 3s' => ['Quest', 'vr'],
         'r-zone' => ['R-Zone', null],
@@ -119,9 +129,14 @@ class WikipediaService
         'smart speaker' => ['Mobile', 'mobile'],
         'smd' => ['SMD', null],
         'snes' => ['SNES', null],
+        'stadia' => ['Stadia', null],
+        'steam' => ['PC', 'pc'],
         'super nintendo entertainment system' => ['SNES', null],
+        'tvos' => ['Mobile', 'mobile'],
+        'vive' => ['Vive', ['pc', 'vr']],
         'valve index' => ['Index', ['pc', 'vr']],
         'virtual console' => ['VC', null],
+        'web' => ['PC', 'pc'],
         'wii' => ['Wii', 'wii'],
         'wiiu' => ['Wii U', 'wiiu'],
         'wiiware' => ['Wii', 'wiiware'],
@@ -134,6 +149,7 @@ class WikipediaService
         'windows phones' => ['Mobile', 'mobile'],
         'ws' => ['WonderSwan', null],
         'x360' => ['360', 'x360'],
+        'xb360' => ['360', 'x360'],
         'xbla' => ['360', 'xbla'],
         'xbox' => ['Xbox', null],
         'xbox (console)' => ['Xbox', null],
@@ -143,6 +159,7 @@ class WikipediaService
         'xbo' => ['XB1', 'xb1'],
         'xbox series x and series s' => ['XSX', 'xsx'],
         'xsx/s' => ['XSX', 'xsx'],
+        'xbx/s' => ['XSX', 'xsx'],
     ];
 
     public function normalisePlatforms(array $gamePlatforms, array $platformMap): array
@@ -188,25 +205,18 @@ class WikipediaService
             throw new Exception('Future years are not supported.');
         }
 
-        $url = "https://en.wikipedia.org/w/api.php?action=parse&page={$year}_in_video_games&prop=text&format=json";
+        // In late 2026, Wikipedia moved the release tables out of "{year} in video games" and into separate
+        // "List of video games released in {year}" articles. Use the list article where it exists, and fall back to
+        // the original article for years that haven't been split out.
+        $crawler = $this->fetchArticle("List_of_video_games_released_in_{$year}");
+        $games = $crawler ? $this->parseReleaseListLayout($crawler) : [];
 
-        $result = Http::withUserAgent('Vidya Gaem Awards/1.0 (vidya@vidyagaemawards.com)')
-            ->get($url)
-            ->throw()
-            ->json();
-
-        if (isset($result['error'])) {
-            throw new Exception('Wikipedia returned an error: ' . $result['error']['info']);
-        }
-
-        $html = '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body>' . $result['parse']['text']['*'] . '</body></html>';
-
-        $crawler = new Crawler($html);
-
-        if ($year <= 2006 || $year === 2008 || $year === 2011) {
-            $games = $this->parseSingleTableLayout($crawler, $year);
-        } else {
-            $games = $this->parseMultipleTableLayout($crawler, $year);
+        if (empty($games)) {
+            $crawler = $this->fetchArticle("{$year}_in_video_games");
+            if (!$crawler) {
+                throw new Exception("Wikipedia doesn't have an article for {$year}_in_video_games.");
+            }
+            $games = $this->parseYearArticle($crawler, $year);
         }
 
         if (empty($games)) {
@@ -214,6 +224,208 @@ class WikipediaService
         }
 
         return $games;
+    }
+
+    /**
+     * Fetches the parsed HTML of a Wikipedia article.
+     * @return Crawler|null Returns null if the article doesn't exist.
+     * @throws Exception Throws an Exception when Wikipedia returns any other error.
+     */
+    private function fetchArticle(string $page): ?Crawler
+    {
+        $result = Http::withUserAgent('Vidya Gaem Awards/1.0 (vidya@vidyagaemawards.com)')
+            ->get('https://en.wikipedia.org/w/api.php', [
+                'action' => 'parse',
+                'page' => $page,
+                'prop' => 'text',
+                'format' => 'json',
+                'redirects' => 1,
+            ])
+            ->throw()
+            ->json();
+
+        if (isset($result['error'])) {
+            if ($result['error']['code'] === 'missingtitle') {
+                return null;
+            }
+            throw new Exception('Wikipedia returned an error: ' . $result['error']['info']);
+        }
+
+        $html = '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body>' . $result['parse']['text']['*'] . '</body></html>';
+
+        return new Crawler($html);
+    }
+
+    /**
+     * Parses the "List of video games released in {year}" articles (2017 onwards, split out from the
+     * "{year} in video games" articles in late 2026). Each month has a table with the columns
+     * Release date / Title / Platform(s) / Type(s) / Genre(s) / Developer(s) / Publisher(s) / Ref. Platforms are
+     * plain-text abbreviations (WIN, PS5, NS2, XBX/S, ...), and cells make heavy use of rowspan and colspan.
+     *
+     * The table of games without a release date ("Approximate date" instead of "Release date") is skipped.
+     * @return array
+     */
+    private function parseReleaseListLayout(Crawler $crawler): array
+    {
+        $games = [];
+
+        foreach ($crawler->filter('.wikitable') as $table) {
+            $rows = (new Crawler($table))->filter('tr');
+            if ($rows->count() === 0) {
+                continue;
+            }
+
+            $headers = array_map(
+                fn (?DOMElement $cell) => $cell ? strtolower($this->getCellText($cell)) : '',
+                $this->expandRow($rows->getNode(0), $unused)
+            );
+
+            $titleColumn = array_search('title', $headers, true);
+            $platformColumn = array_search('platform(s)', $headers, true);
+            if ($platformColumn === false) {
+                $platformColumn = array_search('platform', $headers, true);
+            }
+
+            if ($titleColumn === false || $platformColumn === false || !in_array('release date', $headers, true)) {
+                continue;
+            }
+
+            $rowspans = [];
+            foreach ($rows as $index => $row) {
+                $cells = $this->expandRow($row, $rowspans);
+                if ($index === 0 || !isset($cells[$titleColumn], $cells[$platformColumn]) || $cells[$titleColumn]->tagName !== 'td') {
+                    continue;
+                }
+
+                $title = $this->getCellText($cells[$titleColumn]);
+                // Remove region markers, such as "Suika Game Planet (WW)" or "Some Game (JP/AS)"
+                $title = trim(preg_replace('/\s*\((?:[A-Z]{2,3}(?:\s*\/\s*[A-Z]{2,3})*)?\)$/', '', $title));
+                if ($title === '') {
+                    continue;
+                }
+
+                foreach ($this->getPlatformsFromCell($cells[$platformColumn]) as $platform) {
+                    $games[$title][] = $platform;
+                }
+                $games[$title] ??= [];
+            }
+        }
+
+        return $games;
+    }
+
+    /**
+     * Converts a table row into an array of cells indexed by column, taking rowspan and colspan into account.
+     * @param array|null $rowspans Tracks cells from earlier rows that span into later rows. Pass the same variable
+     *                             for every row in the table.
+     * @return array<int, DOMElement>
+     */
+    private function expandRow(DOMElement $row, ?array &$rowspans): array
+    {
+        $rowspans ??= [];
+        $result = [];
+        $column = 0;
+
+        $fillSpannedCells = function () use (&$rowspans, &$result, &$column) {
+            while (isset($rowspans[$column])) {
+                $result[$column] = $rowspans[$column]['cell'];
+                if (--$rowspans[$column]['remaining'] === 0) {
+                    unset($rowspans[$column]);
+                }
+                $column++;
+            }
+        };
+
+        foreach ($row->childNodes as $cell) {
+            if (!$cell instanceof DOMElement || !in_array($cell->tagName, ['td', 'th'], true)) {
+                continue;
+            }
+
+            $fillSpannedCells();
+
+            $colspan = max(1, (int)$cell->getAttribute('colspan'));
+            $rowspan = max(1, (int)$cell->getAttribute('rowspan'));
+
+            for ($i = 0; $i < $colspan; $i++) {
+                $result[$column] = $cell;
+                if ($rowspan > 1) {
+                    $rowspans[$column] = ['cell' => $cell, 'remaining' => $rowspan - 1];
+                }
+                $column++;
+            }
+        }
+
+        // Any spanned cells after the last cell in this row
+        while (!empty($rowspans) && $column <= max(array_keys($rowspans))) {
+            $fillSpannedCells();
+            $column++;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Returns the text of a table cell, without citation markers, footnotes or inline stylesheets.
+     */
+    private function getCellText(DOMElement $cell): string
+    {
+        $text = '';
+        foreach ($cell->childNodes as $child) {
+            if ($child instanceof DOMElement && ($child->tagName === 'style' || $child->tagName === 'sup')) {
+                continue;
+            }
+            $text .= $child instanceof DOMElement ? $this->getCellText($child) : $child->textContent;
+        }
+
+        return trim(preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /**
+     * Extracts the platform abbreviations from a cell, e.g. "WIN, PS5, XBX/S". Cells can also contain a list of
+     * regional releases (e.g. "WW: WIN" / "JP: NS"), in which case the platforms for every region are returned.
+     * @return string[]
+     */
+    private function getPlatformsFromCell(DOMElement $cell): array
+    {
+        $items = $cell->getElementsByTagName('li');
+        $chunks = [];
+        if ($items->length > 0) {
+            foreach ($items as $item) {
+                $chunks[] = $this->getCellText($item);
+            }
+        } else {
+            $chunks[] = $this->getCellText($cell);
+        }
+
+        $platforms = [];
+        foreach ($chunks as $chunk) {
+            // Remove region prefixes, such as "WW:" or "JP/AS:"
+            $chunk = preg_replace('/^[A-Z]{2,3}(?:\s*\/\s*[A-Z]{2,3})*:\s*/', '', $chunk);
+            // Remove notes such as "SNES (Classic)"
+            $chunk = preg_replace('/\(.*?\)/', '', $chunk);
+            // Abbreviations never contain spaces, so also split on spaces and full stops to handle typos such as
+            // "NS PS4" and "PS5. XBX/S"
+            foreach (preg_split('/[\s,;.]+/', $chunk) as $platform) {
+                $platform = strtolower(trim($platform));
+                if ($platform !== '') {
+                    $platforms[] = $platform;
+                }
+            }
+        }
+
+        return $platforms;
+    }
+
+    /**
+     * Parses the release tables in the original "{year} in video games" articles.
+     */
+    private function parseYearArticle(Crawler $crawler, int $year): array
+    {
+        if ($year <= 2006 || $year === 2008 || $year === 2011) {
+            return $this->parseSingleTableLayout($crawler, $year);
+        }
+
+        return $this->parseMultipleTableLayout($crawler, $year);
     }
 
     /**
